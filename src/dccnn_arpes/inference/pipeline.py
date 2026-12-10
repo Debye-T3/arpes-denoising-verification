@@ -74,7 +74,16 @@ def _write_new_cut(data: xr.DataArray, destination: Path) -> None:
     staging_path = destination.with_name(f".{destination.name}.{uuid4().hex}.stage")
     try:
         write_cut(data, staging_path)
-        os.rename(staging_path, destination)
+        try:
+            # os.link is atomic and raises FileExistsError on both POSIX and Windows,
+            # unlike os.rename which silently overwrites existing files on POSIX.
+            os.link(staging_path, destination)
+        except OSError as error:
+            if isinstance(error, FileExistsError) or destination.exists():
+                raise FileExistsError(
+                    f"refusing to overwrite existing file {destination}"
+                ) from error
+            os.rename(staging_path, destination)
     finally:
         if staging_path.exists():
             staging_path.unlink()
