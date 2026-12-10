@@ -1,0 +1,8 @@
+# SHA-256 Checksum Manifest Template (No binary .pt or .h5 files are bundled)
+# Populate prior to final publication with exact hashes of approved artifacts.
+# Format: <64-hex-sha256>  <artifact-identifier>
+#
+# Example:
+# <sha256-of-production-checkpoint>  checkpoints/production_residual_denoiser.pt
+# <sha256-of-corrected-arm-seed-1>   checkpoints/corrected_arm_seed20261129.pt
+# <sha256-of-stage-b-criteria>       configs/criteria_stage_b.json

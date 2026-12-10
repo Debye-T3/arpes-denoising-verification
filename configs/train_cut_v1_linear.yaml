@@ -1,0 +1,38 @@
+paths:
+  manifest: ./workspace/manifests/records.csv
+  pairs: ./workspace/manifests/pairs.csv
+  splits: ./workspace/splits
+  output: ./outputs/experiments_linear
+  provenance_path: ./workspace/manifests/data_provenance.scientific.json
+  smoke_provenance_path: ./workspace/manifests/data_provenance.smoke.json
+seed: 20260727
+model:
+  name: residual_denoiser_2d
+  channels: 64
+  blocks: 8
+data:
+  crop_size: [256, 256]
+  samples_per_epoch: 10000
+  sampling:
+    A: 0.20
+    B: 0.00
+    C: 0.80
+  identity_probability: 0.10
+  noise:
+    poisson_peak_counts: [50.0, 5000.0]
+    background_fraction: [0.0, 0.08]
+    stripe_probability: 0.30
+    stripe_fraction: [0.0, 0.05]
+training:
+  batch_size: 6
+  workers: 4
+  device: cuda
+  amp: false
+  epochs: 20
+  learning_rate: 1.0e-4
+  weight_decay: 1.0e-4
+loss:
+  charbonnier: 0.80
+  ms_ssim: 0.15
+  gradient: 0.05
+  linear: 0.10

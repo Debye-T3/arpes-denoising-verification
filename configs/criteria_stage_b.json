@@ -1,0 +1,65 @@
+{
+  "schema_version": 3,
+  "stage": "B",
+  "immutable_after_seal": true,
+  "cnn_input_domain": "raw",
+  "truth_design": {
+    "selected_branch": "branch_2_not_convertible",
+    "empirical_sweep": {
+      "thinning": "drawn = rng.poisson(np.clip(x_ref, 0.0, None) * f)",
+      "noise_floor_estimator": {
+        "name": "normalized_2d_laplacian_background_and_full_mad",
+        "kernel": [
+          [0.16666666666666666, -0.3333333333333333, 0.16666666666666666],
+          [-0.3333333333333333, 0.6666666666666666, -0.3333333333333333],
+          [0.16666666666666666, -0.3333333333333333, 0.16666666666666666]
+        ],
+        "formula": "mse_nf = mean((out - x_ref)**2) - sigma2_ref_hat; nrmse_nf = sqrt(max(mse_nf, 0.0)) / std(x_ref)"
+      }
+    },
+    "synthetic_ground_truth_sweep": {
+      "enabled": true,
+      "sources": ["smooth_template_ref_a", "smooth_template_ref_b", "analytic_fd_lorentz"],
+      "sampling": "x_ref ~ Poisson(mu), y_in ~ Poisson(f * mu) independently",
+      "oracle_metric": "mse_oracle = mean((out - mu)**2); nrmse_oracle = sqrt(mse_oracle) / std(mu)",
+      "noise_floor_metric": "mse_nf_vs_xref = mean((out - x_ref)**2) - mean(mu)"
+    }
+  },
+  "fermi_edge": {
+    "model": "constant_dos_fermi_dirac_gaussian_conv_plus_const_bg",
+    "linear_dos_slope_b1": 0.0,
+    "shift_pass_primary": "abs(dEF_meV) <= 2.0 * hypot(sigma_EF_cand_meV, sigma_EF_ref_meV)",
+    "shift_uncertainty_k": 2.0,
+    "shift_uncertainty_floor_meV": 0.05,
+    "shift_pass_step_col": "abs(dEF_meV) <= 1.0 * energy_step_meV",
+    "width_pass": "abs(w1090_cand_meV - w1090_ref_meV) / w1090_ref_meV <= 0.10",
+    "integral_pass": "abs(edc_window_sum_cand / edc_window_sum_ref - 1.0) <= 0.05",
+    "full_cut_integral_reported_alongside": true
+  },
+  "mdc_observables": {
+    "energy_offsets_below_ef_meV": [-20.0, -50.0, -100.0],
+    "integration_half_width_meV": 5.0,
+    "model": "single_lorentzian_plus_linear_bg",
+    "ref_evaluability_gate": "ref_fit_ok and ref_r2 >= 0.90 and ref_fwhm > 0.0",
+    "peak_shift_pass_primary": "abs(d_pos) <= max(2.0 * hypot(sigma_pos_cand, sigma_pos_ref), 0.5 * angle_step)",
+    "peak_shift_pass_step_col": "abs(d_pos) <= 1.0 * angle_step",
+    "fwhm_pass": "abs(fwhm_cand - fwhm_ref) / fwhm_ref <= 0.15"
+  },
+  "count_axis": {
+    "direct_observables": [
+      "edc_window_total_intensity",
+      "edc_window_mean_per_pixel",
+      "cut_median_intensity",
+      "cut_p90_intensity"
+    ],
+    "effective_gain_g_range": [0.22, 4.7]
+  },
+  "statistics": {
+    "replicates_R": 50,
+    "f_grid": [0.02, 0.05, 0.1, 0.2, 0.3333, 0.5, 0.75],
+    "seed_formula": "20261129 + 100003 * fi + 7919 * s + 17 * (ref_index + 1)",
+    "ci_method": "wilson_95",
+    "frontier_threshold": 0.8,
+    "frontier_definitions": ["first_reach_80pct", "sustained_80pct"]
+  }
+}

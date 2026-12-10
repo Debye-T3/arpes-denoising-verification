@@ -1,0 +1,16 @@
+# Keep source diffs reviewable on Windows checkouts.
+*.py text eol=lf
+*.md text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf
+*.toml text eol=lf
+*.json text eol=lf
+
+# Binary artifacts: never diff as text.
+*.h5 binary
+*.hdf5 binary
+*.npy binary
+*.pt binary
+*.pth binary
+*.png binary
+*.pdf binary

@@ -1,0 +1,5 @@
+# Portable example paths (relative to the repository root)
+source: ./data/raw_readonly
+converted: ./workspace/converted
+output: ./workspace/manifests/records.csv
+metadata_aliases: configs/metadata_aliases.yaml

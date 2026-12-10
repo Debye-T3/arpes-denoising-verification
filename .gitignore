@@ -1,0 +1,32 @@
+# Byte-compiled / Python caches
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Packaging / environments
+.Python
+build/
+dist/
+*.egg-info/
+.env
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Local runtime workspaces, outputs, and non-redistributable binary/data artifacts
+/workspace/
+/outputs/
+*.h5
+*.hdf5
+*.pxt
+*.pxp
+*.ibw
+*.pt
+*.pth
+*.ckpt
+*.png
+*.pdf
