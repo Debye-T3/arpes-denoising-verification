@@ -1,5 +1,7 @@
 # ARPES Canonical Delivery, Denoising & Physical-Fidelity Verification
 
+Repository: <https://github.com/Debye-T3/arpes-denoising-verification>
+
 Reproducible workstation pipeline, leakage-safe dataset/training tooling, and
 dual-layer physical-fidelity + image-quality evaluation harness for 2D ARPES cuts.
 The canonical interchange format is an `xarray` / HDF5 `DataArray` with dimensions
@@ -52,6 +54,12 @@ The canonical interchange format is an `xarray` / HDF5 `DataArray` with dimensio
    ```bash
    uv run python scripts/reproduce_minimal.py --output ./outputs/minimal_repro
    ```
+
+   This generates synthetic HDF5 cuts, trains a lightweight CPU model, runs the
+   canonical HDF5 inference pipeline, evaluates Stage B physical/image metrics,
+   and renders four physics showcase figures (`fig1_arpes_2d_comparison.png`,
+   `fig2_edc_fermi_edge.png`, `fig3_mdc_dispersion.png`, and
+   `fig4_usability_and_tradeoff.png`) via `scripts/plot_physics_showcase.py`.
 
 ## Repository Layout
 

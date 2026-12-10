@@ -34,12 +34,13 @@ def test_audit_detects_forbidden_binary_and_path_leaks(tmp_path):
         target.write_text("clean\n", encoding="utf-8")
 
     (tmp_path / "weights.pt").write_bytes(b"fake")
-    (tmp_path / "leaky.py").write_text('PATH = "D:/Projects/secret"\n', encoding="utf-8")
+    (tmp_path / "leaky.py").write_text('PATH = "D:/Projects/secret"\nREPO = "https://github.com/Debye-T3/DCCNN"\n', encoding="utf-8")
 
     report = audit_tree(tmp_path, mode="public")
     assert report["ok"] is False
     assert "weights.pt" in report["forbidden_binaries"]
     assert any(item["rule"] == "windows_drive_path" for item in report["text_findings"])
+    assert any(item["rule"] == "legacy_private_repo" for item in report["text_findings"])
 
 
 def test_export_anonymous_snapshot_passes_anonymous_audit(tmp_path):
@@ -49,8 +50,11 @@ def test_export_anonymous_snapshot_passes_anonymous_audit(tmp_path):
     assert result["audit"]["ok"] is True
     assert (dest / "scripts" / "reproduce_minimal.py").is_file()
     anon_readme = (dest / "README.md").read_text(encoding="utf-8")
+    anon_pyproject = (dest / "pyproject.toml").read_text(encoding="utf-8")
     assert "NSRL" not in anon_readme
     assert "BL13U" not in anon_readme
+    assert "Debye-T3" not in anon_readme
+    assert "Debye-T3" not in anon_pyproject
 
 
 def test_minimal_pure_synthetic_reproduction_end_to_end(tmp_path):

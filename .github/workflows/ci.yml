@@ -1,0 +1,22 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+      - run: uv sync --extra dev
+      - run: uv run ruff check src tests scripts
+      - run: uv run python scripts/audit_release.py --mode public
+      - run: uv run python scripts/export_anonymous_snapshot.py --output /tmp/anon_snapshot --redact-license-holder --overwrite
+      - run: uv run pytest -q
+      - run: uv run python scripts/reproduce_minimal.py --epochs 1 --samples-per-epoch 4 --replicates 2 --fractions 0.20 0.75 --output ./outputs/ci_repro

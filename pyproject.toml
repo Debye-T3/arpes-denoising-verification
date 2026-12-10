@@ -26,6 +26,10 @@ dependencies = [
 dev = ["igor2>=0.5.16", "pytest>=8.3", "pytest-cov>=6.0", "ruff>=0.9"]
 pxt = ["igor2>=0.5.16"]
 
+[project.urls]
+Repository = "https://github.com/Debye-T3/arpes-denoising-verification"
+Issues = "https://github.com/Debye-T3/arpes-denoising-verification/issues"
+
 [project.scripts]
 dccnn-data = "dccnn_arpes.cli.data:main"
 dccnn-train = "dccnn_arpes.cli.train:main"

@@ -20,7 +20,8 @@ ANONYMIZE_SUBS: tuple[tuple[re.Pattern[str], str], ...] = (
     (re.compile(r"\bNSRL\s+BL13U\b", re.IGNORECASE), "[ANONYMIZED_FACILITY_BEAMLINE]"),
     (re.compile(r"\bNSRL\b", re.IGNORECASE), "[ANONYMIZED_FACILITY]"),
     (re.compile(r"\bBL13U\b", re.IGNORECASE), "[ANONYMIZED_BEAMLINE]"),
-    (re.compile(r"https?://github\.com/[^\s)]+", re.IGNORECASE), "[ANONYMIZED_REPOSITORY_URL]"),
+    (re.compile(r"https?://github\.com/[^\s)>\"']+", re.IGNORECASE), "[ANONYMIZED_REPOSITORY_URL]"),
+    (re.compile(r"\bDebye-T3\b", re.IGNORECASE), "[ANONYMIZED_OWNER]"),
 )
 
 

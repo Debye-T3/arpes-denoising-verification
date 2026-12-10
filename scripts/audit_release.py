@@ -46,7 +46,8 @@ REQUIRED_FILES = (
 PUBLIC_FORBIDDEN_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("windows_drive_path", re.compile(r"(?<![A-Za-z])[A-Za-z]:[\\/](?:Users|Projects|Data|ZhouHY)")),
     ("unc_or_user_home", re.compile(r"C:[\\/]Users[\\/]|/Users/[A-Za-z0-9._-]+")),
-    ("author_or_handle", re.compile(r"\b(?:ZhouHY|maxzhy|Debye-T3)\b", re.IGNORECASE)),
+    ("author_or_handle", re.compile(r"\b(?:ZhouHY|maxzhy)\b", re.IGNORECASE)),
+    ("legacy_private_repo", re.compile(r"Debye-T3/DCCNN", re.IGNORECASE)),
     ("internal_converter", re.compile(r"convert_imagetool_demo")),
     ("workstation_gpu", re.compile(r"RTX\s*5080", re.IGNORECASE)),
     (
@@ -60,7 +61,8 @@ PUBLIC_FORBIDDEN_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
 
 ANONYMOUS_EXTRA_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("beamline_or_facility", re.compile(r"\b(?:NSRL|BL13U)\b", re.IGNORECASE)),
-    ("upstream_github_url", re.compile(r"https?://github\.com/[^\s)]+", re.IGNORECASE)),
+    ("owner_handle", re.compile(r"\bDebye-T3\b", re.IGNORECASE)),
+    ("upstream_github_url", re.compile(r"https?://github\.com/[^\s)>\"']+", re.IGNORECASE)),
 )
 
 
