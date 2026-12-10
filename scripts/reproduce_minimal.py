@@ -31,6 +31,7 @@ for path in (SRC_DIR, SCRIPTS_DIR):
 import run_pipeline
 
 from dccnn_arpes.data.discovery import write_manifest_csv
+from dccnn_arpes.data.noise import NoiseParameters, synthesize_noisy
 from dccnn_arpes.data.pairing import write_pairs_csv
 from dccnn_arpes.data.schema import ManifestRecord
 from dccnn_arpes.evaluation import stage_b
@@ -94,7 +95,8 @@ def build_synthetic_cut(
 def run_minimal_reproduction(
     output_dir: Path,
     *,
-    epochs: int = 2,
+    epochs: int = 12,
+    samples_per_epoch: int = 48,
     replicates: int = 3,
     fractions: tuple[float, ...] = (0.10, 0.3333, 0.75),
     seed: int = 20261210,
@@ -114,6 +116,8 @@ def run_minimal_reproduction(
     specs = [
         ("syn_train_01", "train", -0.5, 0.65, 0.000, 12.0),
         ("syn_train_02", "train", 0.4, 0.70, -0.004, 14.0),
+        ("syn_train_03", "train", -1.2, 0.80, 0.005, 10.0),
+        ("syn_train_04", "train", 1.1, 0.55, -0.002, 16.0),
         ("syn_val_01", "val", -0.2, 0.60, 0.002, 12.0),
         ("syn_test_01", "test", 0.3, 0.70, 0.000, 15.0),
     ]
@@ -178,7 +182,7 @@ def run_minimal_reproduction(
         encoding="utf-8",
     )
 
-    # 2. CPU smoke training of ResidualDenoiser2D (produces a verified local checkpoint)
+    # 2. CPU mini-training of ResidualDenoiser2D (produces a converged demo checkpoint)
     train_cfg = TrainConfig(
         paths=PathConfig(
             manifest=manifest_path,
@@ -189,26 +193,26 @@ def run_minimal_reproduction(
             smoke_provenance_path=provenance_path,
         ),
         seed=seed,
-        model=ModelConfig(name="residual_denoiser_2d", channels=16, blocks=2),
+        model=ModelConfig(name="residual_denoiser_2d", channels=24, blocks=3),
         data=DataConfig(
-            crop_size=(176, 176),
-            samples_per_epoch=4,
+            crop_size=(168, 168),
+            samples_per_epoch=samples_per_epoch,
             sampling=SamplingConfig(A=0.0, B=0.0, C=1.0),
-            identity_probability=0.10,
+            identity_probability=0.15,
             noise=NoiseConfig(
-                poisson_peak_counts=(50.0, 2000.0),
-                background_fraction=(0.0, 0.05),
-                stripe_probability=0.20,
+                poisson_peak_counts=(40.0, 1500.0),
+                background_fraction=(0.0, 0.0),
+                stripe_probability=0.35,
                 stripe_fraction=(0.0, 0.03),
             ),
         ),
         training=TrainingConfig(
-            batch_size=2,
+            batch_size=4,
             workers=0,
             device="cpu",
             amp=False,
             epochs=epochs,
-            learning_rate=1.0e-3,
+            learning_rate=5.0e-4,
             weight_decay=1.0e-4,
         ),
         loss=LossConfig(charbonnier=0.80, ms_ssim=0.15, gradient=0.05),
@@ -218,10 +222,26 @@ def run_minimal_reproduction(
     train_result = run_training(train_cfg)
     checkpoint_path = train_result.best_checkpoint
 
-    # 3. Direct canonical-HDF5 pipeline inference + QC artifact generation (no external converter)
+    # 3. Direct canonical-HDF5 pipeline inference on a noisy synthetic cut (no external converter)
     assert test_h5_path is not None and test_cut_da is not None
+    noisy_rng = np.random.default_rng(seed + 1)
+    noisy_values = synthesize_noisy(
+        np.asarray(test_cut_da.values, dtype=np.float64),
+        NoiseParameters(
+            poisson_peak_counts=120.0,
+            background_fraction=0.0,
+            stripe_probability=1.0,
+            stripe_fraction=0.025,
+        ),
+        noisy_rng,
+    ).astype(np.float32)
+    noisy_test_da = test_cut_da.copy(data=noisy_values)
+    noisy_test_da.name = "syn_test_noisy"
+    noisy_h5_path = h5_dir / "syn_test_noisy.h5"
+    write_cut(noisy_test_da, noisy_h5_path)
+
     pipeline_record = run_pipeline.process_file(
-        test_h5_path,
+        noisy_h5_path,
         pipeline_out_dir,
         checkpoint_path,
         converter_root=None,
@@ -335,7 +355,8 @@ def main(argv: list[str] | None = None) -> int:
         default=REPO_ROOT / "outputs" / "minimal_repro",
         help="Destination directory for synthetic fixture, smoke model, and Stage B report.",
     )
-    parser.add_argument("--epochs", type=int, default=2, help="Smoke training epochs.")
+    parser.add_argument("--epochs", type=int, default=12, help="Demo training epochs.")
+    parser.add_argument("--samples-per-epoch", type=int, default=48, help="Training crops per epoch.")
     parser.add_argument("--replicates", type=int, default=3, help="Poisson replicates per fraction.")
     parser.add_argument(
         "--fractions",
@@ -349,6 +370,7 @@ def main(argv: list[str] | None = None) -> int:
     summary = run_minimal_reproduction(
         args.output,
         epochs=args.epochs,
+        samples_per_epoch=args.samples_per_epoch,
         replicates=args.replicates,
         fractions=tuple(args.fractions),
     )

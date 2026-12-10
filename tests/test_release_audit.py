@@ -58,6 +58,7 @@ def test_minimal_pure_synthetic_reproduction_end_to_end(tmp_path):
     summary = run_minimal_reproduction(
         out_dir,
         epochs=1,
+        samples_per_epoch=4,
         replicates=2,
         fractions=(0.20, 0.75),
     )
